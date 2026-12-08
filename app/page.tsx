@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Result = { ok: boolean; error?: string; message?: string };
+type Result = { ok: boolean; error?: string; message?: string; clipUrl?: string };
 
 export default function Home() {
   const [url, setUrl] = useState("");
@@ -36,7 +36,7 @@ export default function Home() {
   async function paste() {
     try {
       const value = await navigator.clipboard.readText();
-      if (value) setUrl(value);
+      if (value) { setUrl(value); setResult(null); }
     } catch {
       setResult({ ok: false, error: ar ? "السماح بالوصول للحافظة غير متاح. الصق الرابط يدويًا." : "Clipboard access is unavailable. Paste the link manually." });
     }
@@ -50,26 +50,35 @@ export default function Home() {
       </nav>
 
       <section className="hero">
-        <div className="eyebrow"><span className="pulse" /> {ar ? "أداة بسيطة لكليبات Kick" : "THE SIMPLE KICK CLIP TOOL"}</div>
-        <h1>{ar ? <>حمّل كليبات <em>Kick</em> بسهولة</> : <>Download Kick Clips <em>Easily.</em></>}</h1>
-        <p className="subtitle">{ar ? "الصق رابط الكليب للتحقق من إمكانية الوصول إليه." : "Paste your Kick clip URL and check whether it can be accessed."}</p>
+        <div className="eyebrow"><span className="pulse" /> {ar ? "أداة مجانية لكليبات Kick" : "FREE KICK CLIP HELPER"}</div>
+        <h1>{ar ? <>احفظ كليبات <em>Kick</em> بسهولة</> : <>Save Kick Clips <em>Easily.</em></>}</h1>
+        <p className="subtitle">{ar ? "الصق رابط الكليب وافتحه على Kick لتنزيل ملف MP4 الأصلي مجانًا." : "Paste a clip link, open it on Kick, and download the original MP4 for free."}</p>
 
         <div className="download-card">
           <label htmlFor="clip-url">{ar ? "رابط الكليب" : "KICK CLIP URL"}</label>
           <div className="input-row">
-            <input id="clip-url" value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === "Enter" && checkClip()} placeholder="https://kick.com/..." autoComplete="url" />
+            <input id="clip-url" value={url} onChange={e => { setUrl(e.target.value); setResult(null); }} onKeyDown={e => e.key === "Enter" && checkClip()} placeholder="https://kick.com/..." autoComplete="url" />
             <button className="paste" onClick={paste} type="button">▣ <span>{ar ? "لصق" : "Paste"}</span></button>
           </div>
           <button className="download" onClick={checkClip} disabled={busy}>
-            {busy ? (ar ? "جارٍ التحقق..." : "Checking...") : (ar ? "تحقق من الكليب" : "Find Clip")}
+            {busy ? (ar ? "جارٍ التحقق..." : "Checking...") : (ar ? "تحقق من الرابط" : "Find Clip")}
             <span>↗</span>
           </button>
+
           {result && <div className={`notice ${result.ok ? "success" : "error"}`} role="status">
-            <strong>{result.ok ? (ar ? "تم التحقق" : "Checked") : (ar ? "تعذر إكمال الطلب" : "Unable to continue")}</strong>
-            <p>{ar && result.error?.includes("official") ? "لا توفر واجهة Kick الرسمية حاليًا رابط فيديو مصرحًا به للتنزيل من هذا التطبيق." : (result.error || result.message)}</p>
+            <strong>{result.ok ? (ar ? "الرابط جاهز!" : "Clip link is ready!") : (ar ? "الرابط غير صالح" : "Invalid link")}</strong>
+            <p>{result.error || result.message}</p>
+            {result.ok && result.clipUrl && <>
+              <a className="open-kick" href={result.clipUrl} target="_blank" rel="noopener noreferrer">
+                {ar ? "افتح الكليب على Kick ↗" : "Open clip on Kick ↗"}
+              </a>
+              <p className="steps">{ar ? "بعد فتح الصفحة، اضغط زر Download الموجود على Kick. سيتم تنزيل الفيديو بصيغة MP4. التنزيل يتم مباشرة من Kick وليس من خوادم موقعنا." : "On the clip page, click Kick’s Download button. The video will download as an MP4 directly from Kick, not from our servers."}</p>
+            </>}
           </div>}
-          <div className="safe-note"><span>✓</span> {ar ? "لا تسجيل دخول • لا اشتراكات • لا روابط وهمية" : "No login • No subscriptions • No fake download links"}</div>
+
+          <div className="safe-note"><span>✓</span> {ar ? "مجاني • بدون تسجيل • بدون روابط تحميل وهمية" : "Free • No sign-up • No fake download links"}</div>
         </div>
+        <p className="help-link">{ar ? "الطريقة الرسمية لتنزيل الكليبات:" : "Official instructions:"} <a href="https://help.kick.com/en/articles/7120566-how-to-create-clips-on-kick" target="_blank" rel="noopener noreferrer">{ar ? "مركز مساعدة Kick" : "Kick Help Center"}</a></p>
       </section>
 
       <footer><span>KICK CLIP DOWNLOADER</span><span>{ar ? "أداة مستقلة — غير تابعة لـ Kick" : "Independent tool — not affiliated with Kick"}</span></footer>
